@@ -33,6 +33,9 @@ migrate_working_dir/
 /build/
 /coverage/
 
+# Local shader cache used when the host OS blocks Flutter's impellerc
+/.shader_cache/
+
 # Symbolication related
 app.*.symbols
 

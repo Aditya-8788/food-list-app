@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/widgets/app_widgets.dart';
+import '../../../../core/widgets/gallery_image_field.dart';
 import '../../domain/entities/hotel_entity.dart';
 import '../bloc/hotel_bloc.dart';
 import '../bloc/hotel_event.dart';
@@ -31,8 +32,8 @@ class _EditHotelProfilePageState extends State<EditHotelProfilePage> {
   final emailController = TextEditingController();
   final phoneController = TextEditingController();
   final addressController = TextEditingController();
-  final imageController = TextEditingController();
 
+  String hotelImage = '';
   bool isOpen = true;
 
   bool get isEdit => widget.hotel != null;
@@ -49,7 +50,7 @@ class _EditHotelProfilePageState extends State<EditHotelProfilePage> {
       emailController.text = hotel.email;
       phoneController.text = hotel.phone;
       addressController.text = hotel.address;
-      imageController.text = hotel.hotelImage;
+      hotelImage = hotel.hotelImage;
       isOpen = hotel.isOpen;
     } else {
       ownerNameController.text = widget.ownerName;
@@ -64,7 +65,6 @@ class _EditHotelProfilePageState extends State<EditHotelProfilePage> {
     emailController.dispose();
     phoneController.dispose();
     addressController.dispose();
-    imageController.dispose();
     super.dispose();
   }
 
@@ -77,7 +77,7 @@ class _EditHotelProfilePageState extends State<EditHotelProfilePage> {
       email: emailController.text.trim(),
       phone: phoneController.text.trim(),
       address: addressController.text.trim(),
-      hotelImage: imageController.text.trim(),
+      hotelImage: hotelImage,
       isOpen: isOpen,
       rating: widget.hotel?.rating ?? 0,
     );
@@ -124,6 +124,12 @@ class _EditHotelProfilePageState extends State<EditHotelProfilePage> {
                 SectionCard(
                   child: Column(
                     children: [
+                      GalleryImageField(
+                        label: 'hotel photo',
+                        value: hotelImage,
+                        onChanged: (value) =>
+                            setState(() => hotelImage = value),
+                      ),
                       FormFieldBox(
                         controller: hotelNameController,
                         label: 'Hotel Name',
@@ -151,11 +157,6 @@ class _EditHotelProfilePageState extends State<EditHotelProfilePage> {
                         label: 'Address',
                         icon: Icons.location_on_outlined,
                         maxLines: 3,
-                      ),
-                      FormFieldBox(
-                        controller: imageController,
-                        label: 'Hotel Image URL',
-                        icon: Icons.image_outlined,
                       ),
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,

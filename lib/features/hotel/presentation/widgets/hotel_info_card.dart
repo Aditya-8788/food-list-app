@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/widgets/app_widgets.dart';
+import '../../../../core/widgets/gallery_image_field.dart';
 import '../../domain/entities/hotel_entity.dart';
 
 class HotelInfoCard extends StatelessWidget {
@@ -10,6 +11,8 @@ class HotelInfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final image = AppImage.provider(hotel.hotelImage);
+
     return Column(
       children: [
         GradientHeader(
@@ -18,10 +21,8 @@ class HotelInfoCard extends StatelessWidget {
           trailing: CircleAvatar(
             radius: 28,
             backgroundColor: Colors.white.withValues(alpha: 0.2),
-            backgroundImage: hotel.hotelImage.isNotEmpty
-                ? NetworkImage(hotel.hotelImage)
-                : null,
-            child: hotel.hotelImage.isEmpty
+            backgroundImage: image,
+            child: image == null
                 ? const Icon(Icons.restaurant_rounded, color: Colors.white)
                 : null,
           ),

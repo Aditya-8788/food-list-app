@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/widgets/app_widgets.dart';
+import '../../../../core/widgets/gallery_image_field.dart';
 import '../../domain/entities/food_entity.dart';
 import '../bloc/food_bloc.dart';
 import '../bloc/food_event.dart';
@@ -27,13 +28,13 @@ class _AddFoodPageState extends State<AddFoodPage> {
   final nameController = TextEditingController();
   final descriptionController = TextEditingController();
   final priceController = TextEditingController();
-  final imageController = TextEditingController();
   final categoryController = TextEditingController();
   final caloriesController = TextEditingController();
   final proteinController = TextEditingController();
   final carbsController = TextEditingController();
   final fatController = TextEditingController();
 
+  String imageUrl = '';
   bool isVeg = true;
   bool isAvailable = true;
 
@@ -48,7 +49,7 @@ class _AddFoodPageState extends State<AddFoodPage> {
       nameController.text = food.name;
       descriptionController.text = food.description;
       priceController.text = food.price.toString();
-      imageController.text = food.imageUrl;
+      imageUrl = food.imageUrl;
       categoryController.text = food.category;
       caloriesController.text = food.calories.toString();
       proteinController.text = food.protein.toString();
@@ -64,7 +65,6 @@ class _AddFoodPageState extends State<AddFoodPage> {
     nameController.dispose();
     descriptionController.dispose();
     priceController.dispose();
-    imageController.dispose();
     categoryController.dispose();
     caloriesController.dispose();
     proteinController.dispose();
@@ -83,7 +83,7 @@ class _AddFoodPageState extends State<AddFoodPage> {
       name: nameController.text.trim(),
       description: descriptionController.text.trim(),
       price: parseDouble(priceController.text),
-      imageUrl: imageController.text.trim(),
+      imageUrl: imageUrl,
       category: categoryController.text.trim(),
       calories: parseDouble(caloriesController.text),
       protein: parseDouble(proteinController.text),
@@ -134,6 +134,15 @@ class _AddFoodPageState extends State<AddFoodPage> {
                 SectionCard(
                   child: Column(
                     children: [
+                      // Food lists download every dish with its photo, so dish
+                      // photos are kept smaller than the hotel's.
+                      GalleryImageField(
+                        label: 'food photo',
+                        value: imageUrl,
+                        maxDimension: 500,
+                        maxBytes: 250 * 1024,
+                        onChanged: (value) => setState(() => imageUrl = value),
+                      ),
                       FormFieldBox(
                         controller: nameController,
                         label: 'Food Name',
@@ -155,11 +164,6 @@ class _AddFoodPageState extends State<AddFoodPage> {
                         controller: categoryController,
                         label: 'Category',
                         icon: Icons.category_outlined,
-                      ),
-                      FormFieldBox(
-                        controller: imageController,
-                        label: 'Image URL',
-                        icon: Icons.image_outlined,
                       ),
                     ],
                   ),

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
-/// Dish photo from [url], with a tinted placeholder while loading,
-/// when no URL is set, or when the image fails to load.
-class FoodImage extends StatelessWidget {
+import '../../../../core/widgets/gallery_image_field.dart';
+
+/// Dish photo from [url] (a picked photo or a web address), with a tinted
+/// placeholder while loading, when none is set, or when it fails to load.
+class FoodImage extends StatefulWidget {
   final String url;
   final double? width;
   final double? height;
@@ -18,30 +20,40 @@ class FoodImage extends StatelessWidget {
     this.iconSize = 26,
   });
 
-  /// True when [url] looks like something [Image.network] can load.
-  static bool hasImage(String url) {
-    final uri = Uri.tryParse(url.trim());
-    return uri != null &&
-        (uri.scheme == 'http' || uri.scheme == 'https') &&
-        uri.host.isNotEmpty;
+  /// True when [url] looks like a photo that can be shown.
+  static bool hasImage(String url) => AppImage.isSet(url);
+
+  @override
+  State<FoodImage> createState() => _FoodImageState();
+}
+
+class _FoodImageState extends State<FoodImage> {
+  // Kept between builds so picked photos are not decoded again every time.
+  late ImageProvider? _image = AppImage.provider(widget.url);
+
+  @override
+  void didUpdateWidget(FoodImage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.url != widget.url) _image = AppImage.provider(widget.url);
   }
 
   @override
   Widget build(BuildContext context) {
+    final image = _image;
     final placeholder = _Placeholder(
-      width: width,
-      height: height,
-      iconSize: iconSize,
+      width: widget.width,
+      height: widget.height,
+      iconSize: widget.iconSize,
     );
 
     return ClipRRect(
-      borderRadius: BorderRadius.circular(radius),
-      child: !hasImage(url)
+      borderRadius: BorderRadius.circular(widget.radius),
+      child: image == null
           ? placeholder
-          : Image.network(
-              url.trim(),
-              width: width,
-              height: height,
+          : Image(
+              image: image,
+              width: widget.width,
+              height: widget.height,
               fit: BoxFit.cover,
               errorBuilder: (_, _, _) => placeholder,
               loadingBuilder: (context, child, progress) =>
